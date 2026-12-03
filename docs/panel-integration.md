@@ -45,3 +45,13 @@ For a unique exact service/username match, the owner-only reminder-date endpoint
 Recovered the original deployed BestPanel adapter from commit 41bb2c2f45d37c8f64e38d329d4aa32202f5d295. The owner-only /api/panels/bestpanel endpoint reads https://bestpanel.xyz/api/v1/reseller/lines with a Bearer token, 50 rows per page, 20-second total timeout, redirect refusal, consistent total/page metadata and a 100-page cap. Duplicate IDs or incomplete pagination fail closed. Only ID, username, expiration, unlimited and notes are returned. No passwords or connection URLs are exposed.
 
 BESTPANEL_API_TOKEN2 remains a fallback for the existing Preview token; BESTPANEL_API_TOKEN takes precedence. BestPanel dates must include an explicit timezone to get a New York proposal. Unlimited accounts are never offered a date update. Reviewed date updates require a unique exact Toothless username/service match, and use the same owner check and concurrency guard as RedTeam. No automatic sync or panel writes yet.
+
+
+## BestPanel automatic expiration sync
+Production cron GET /api/panels/bestpanel-sync runs daily at 11:00 UTC (6 AM EST / 7 AM EDT), before the existing reminder cron at 13:00 UTC. Requires CRON_SECRET, production Supabase service role, and BESTPANEL_API_TOKEN. PANEL_OWNER_EMAIL/ID must be set in production for owner controls. Sync now uses owner authentication and RLS.
+
+Only exact unique BestPanel service/username matches update expiration_date. Provider and customer duplicates, unlimited accounts, invalid timestamps and unmatched accounts are skipped. A complete validated provider listing is required before any writes. Concurrent edits are protected by previous-date, username and service predicates. No accounts are created, renewed or deleted; notes, contacts, usernames and passwords are preserved. Sync affects future reminder eligibility without sending mail itself.
+
+Cron accepts ?dryRun=true for authenticated read-only checks. Counts and run timestamp appear in function logs and manual sync results; no account secrets are logged. A repeated successful run is idempotent. Provider failures return 503; Vercel does not automatically retry missed cron runs, so use Sync now for recovery.
+
+Provider API documentation verified 2026-12-03 at https://bestpanel.xyz/api-docs: list lines returns reseller_notes (not notes). Adapter projects this to notes for display and search, retaining the existing note text. Names in notes are never used for automatic matching.

@@ -19,7 +19,7 @@ export async function listBestPanel(token: string): Promise<BestPanelAccount[]> 
       const id = String(line.id);
       if (seen.has(id)) throw new Error('duplicate');
       seen.add(id);
-      accounts.push({ id, username: line.username, expiration: line.exp_date, unlimited: line.unlimited === true, notes: typeof line.notes === 'string' ? line.notes.slice(0, 10000) : null });
+      accounts.push({ id, username: line.username, expiration: line.exp_date, unlimited: line.unlimited === true, notes: typeof line.reseller_notes === 'string' ? line.reseller_notes.slice(0, 10000) : null });
     }
     if (accounts.length === expectedTotal) return accounts;
     if (accounts.length > expectedTotal! || result.items.length !== 50) throw new Error('incomplete');

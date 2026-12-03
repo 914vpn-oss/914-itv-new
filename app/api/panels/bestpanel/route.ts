@@ -15,7 +15,7 @@ export async function POST(req: NextRequest) {
     const key = process.env.BESTPANEL_API_TOKEN?.trim() || process.env.BESTPANEL_API_TOKEN2?.trim();
     if (!key) return json({ error: 'Save a BestPanel token with Read lines permission in this deployment environment.' }, 503);
     const accounts = await listBestPanel(key);
-    return json({ ok: true, accounts, testedAt: new Date().toISOString(), message: 'Toothless accounts loaded from BestPanel. Automatic syncing and panel controls are still pending.' });
+    return json({ ok: true, accounts, testedAt: new Date().toISOString(), message: 'Toothless accounts loaded from BestPanel. Matched expiration dates sync daily; use Sync BestPanel now for an immediate update.' });
   } catch {
     return json({ error: 'Could not load BestPanel accounts. Check the token, Read lines permission and provider availability.' }, 502);
   }

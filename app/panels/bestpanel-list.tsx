@@ -13,6 +13,20 @@ export default function BestPanelList({ customers, onSaved }: { customers: Custo
   const [message, setMessage] = useState('');
   const [loaded, setLoaded] = useState(false);
   const [query, setQuery] = useState('');
+  async function sync() {
+    if (busy) return;
+    setBusy(true); setMessage('Syncing BestPanel…');
+    try {
+      const client = supabase();
+      const session = client ? (await client.auth.getSession()).data.session : null;
+      if (!session) throw new Error('Sign in again.');
+      const response = await fetch('/api/panels/bestpanel-sync', { method: 'POST', headers: { Authorization: `Bearer ${session.access_token}` } });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || 'Some dates could not be saved. Refresh and try again.');
+      setMessage(`Sync complete: ${result.matched} matched, ${result.updated} updated, ${result.unchanged} already current, ${result.skipped} skipped, ${result.conflicts} changed during sync. Refresh dashboard to see saved dates.`);
+    } catch (e) { setMessage(e instanceof Error ? e.message : 'Sync failed.'); }
+    finally { setBusy(false); }
+  }
   async function load() {
     if (busy) return;
     setBusy(true); setMessage(''); setLoaded(false); setAccounts([]);
@@ -27,7 +41,7 @@ export default function BestPanelList({ customers, onSaved }: { customers: Custo
     } catch (e) { setMessage(e instanceof Error ? e.message : 'Unable to load accounts.'); }
     finally { setBusy(false); }
   }
-  return <section className="card" id="bestpanel-accounts"><h2>Toothless tv2 accounts</h2><p className="muted">Source: BestPanel. Loading accounts does not change reminders or renew accounts.</p><button className="btn" disabled={busy} onClick={() => void load()}>{busy ? 'Loading accounts…' : 'Load Toothless / BestPanel accounts'}</button><p role="status">{message}</p>{loaded && <><label>Search Toothless usernames<input value={query} onChange={e => setQuery(e.target.value)} /></label><p>{accounts.length} accounts returned by BestPanel</p><div className="grid">{accounts.filter(a => a.username.toLowerCase().includes(query.toLowerCase())).map(account => {
+  return <section className="card" id="bestpanel-accounts"><h2>Toothless tv2 accounts</h2><p className="muted">BestPanel expiration dates sync daily for uniquely matched saved customers. Dates use Yonkers time with daylight saving. Unmatched and unlimited accounts are skipped. Loading accounts only views them.</p><button className="btn" disabled={busy} onClick={() => void load()}>{busy ? 'Loading accounts…' : 'Load Toothless / BestPanel accounts'}</button><button className="btn btn2" disabled={busy} onClick={() => void sync()}>Sync BestPanel now</button><p role="status">{message}</p>{loaded && <><label>Search Toothless usernames or panel notes<input value={query} onChange={e => setQuery(e.target.value)} /></label><p>{accounts.length} accounts returned by BestPanel</p><div className="grid">{accounts.filter(a => [a.username, a.notes].some(value => value?.toLowerCase().includes(query.toLowerCase()))).map(account => {
     const local = !account.unlimited ? bestPanelLocalExpiry(account.expiration) : null;
     const matches = customers.filter(c => panelForService(c.service)?.id === 'bestpanel' && c.username === account.username);
     const customer = matches.length === 1 ? matches[0] : null;
