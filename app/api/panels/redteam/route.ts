@@ -1,10 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
 import { isPanelOwner } from '../../../../lib/panel-owner';
+import { normalizeRedTeam } from '../../../../lib/redteam';
 
 export const dynamic = 'force-dynamic';
 
-// Read-only probe. Do not expose upstream records, passwords, or error messages.
+// Read-only fetch. Return only allowlisted customer fields; never upstream passwords or raw errors.
 export async function POST(req: NextRequest) {
   const headers = { 'Cache-Control': 'no-store' };
   const json = (body: unknown, status = 200) => NextResponse.json(body, { status, headers });
@@ -25,7 +26,11 @@ export async function POST(req: NextRequest) {
     if (!payload || typeof payload !== 'object' || !('result' in payload) || payload.result !== true || !('data' in payload)) {
       return json({ error: 'RedTeam returned an unsuccessful or unexpected response.' }, 502);
     }
-    return json({ ok: true, testedAt: new Date().toISOString(), message: 'RedTeam accepted the key and the customer-list request. Import and account controls are still pending.' });
+    let accounts;
+    try { accounts = normalizeRedTeam(payload); } catch {
+      return json({ error: 'RedTeam connected, but the customer response format needs verification. No records were imported.' }, 502);
+    }
+    return json({ accounts, ok: true, testedAt: new Date().toISOString(), message: 'RedTeam accounts loaded. These are live panel records; reminder import and account controls are still pending.' });
   } catch {
     return json({ error: 'Connection test failed. Check server configuration and RedTeam availability.' }, 503);
   }
