@@ -55,3 +55,6 @@ Only exact unique BestPanel service/username matches update expiration_date. Pro
 Cron accepts ?dryRun=true for authenticated read-only checks. Counts and run timestamp appear in function logs and manual sync results; no account secrets are logged. A repeated successful run is idempotent. Provider failures return 503; Vercel does not automatically retry missed cron runs, so use Sync now for recovery.
 
 Provider API documentation verified 2026-12-03 at https://bestpanel.xyz/api-docs: list lines returns reseller_notes (not notes). Adapter projects this to notes for display and search, retaining the existing note text. Names in notes are never used for automatic matching.
+
+## RedTeam automatic expiration sync
+Production cron GET /api/panels/redteam-sync runs daily at 12:00 UTC (7 AM EST / 8 AM EDT) before the reminder job. Uses existing REDTEAM_API_KEY, CRON_SECRET and Supabase configuration. Owner-authorized Sync RedTeam now uses RLS. Matches exact unique Darkside service/username only; duplicates, missing/invalid dates and unmatched accounts skip. Preserves all fields except expiration_date; no provider account mutations or emails. Date semantics use the UTC interpretation verified against owner panel screenshots, converted to America/New_York with DST. Logs counts without credentials; supports authenticated ?dryRun=true.

@@ -6,7 +6,7 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "test:sync": "tsc lib/bestpanel-sync.ts --outDir .sync-test --module commonjs --target es2022 --esModuleInterop --skipLibCheck && node --test tests/bestpanel-sync.cjs"
+    "test:sync": "tsc lib/bestpanel-sync.ts lib/redteam-sync.ts --outDir .sync-test --module commonjs --target es2022 --esModuleInterop --skipLibCheck && node --test tests/*sync.cjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.49.0",

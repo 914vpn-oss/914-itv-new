@@ -1,7 +1,7 @@
 export const reminderTimezone = 'America/New_York';
 
 // RedTeam's timezone-free API timestamps matched UTC in the owner's screenshots.
-// This is a proposal for explicit review, never an automatic database update.
+// Use this verified interpretation for reviewed dates and owner-authorized sync.
 export function redTeamLocalExpiry(raw: string | null): { date: string; label: string } | null {
   if (!raw || !/^\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}:\d{2}$/.test(raw)) return null;
   const iso = raw.replace(' ', 'T') + 'Z';

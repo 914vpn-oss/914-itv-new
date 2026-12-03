@@ -38,3 +38,14 @@ export function normalizeRedTeam(payload: unknown): RedTeamAccount[] {
     };
   });
 }
+
+export async function listRedTeam(): Promise<RedTeamAccount[]> {
+  const key = process.env.REDTEAM_API_KEY;
+  if (!key) throw new Error('RedTeam configuration missing');
+  const response = await fetch('https://redteam.nexus/reseller_api.php?action=list_users', {
+    headers: { 'X-API-Key': key, Accept: 'application/json' },
+    cache: 'no-store', redirect: 'error', signal: AbortSignal.timeout(20000),
+  });
+  if (!response.ok) throw new Error('RedTeam request failed');
+  return normalizeRedTeam(await response.json());
+}

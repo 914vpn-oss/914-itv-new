@@ -30,7 +30,7 @@ export async function POST(req: NextRequest) {
     try { accounts = normalizeRedTeam(payload); } catch {
       return json({ error: 'RedTeam connected, but the customer response format needs verification. No records were imported.' }, 502);
     }
-    return json({ accounts, ok: true, testedAt: new Date().toISOString(), message: 'RedTeam accounts loaded. These are live panel records; reminder import and account controls are still pending.' });
+    return json({ accounts, ok: true, testedAt: new Date().toISOString(), message: 'RedTeam accounts loaded. Matched expiration dates sync daily; use Sync RedTeam now for an immediate update.' });
   } catch {
     return json({ error: 'Connection test failed. Check server configuration and RedTeam availability.' }, 503);
   }
