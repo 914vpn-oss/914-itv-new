@@ -23,3 +23,13 @@ The status endpoint reports whether a key is saved, not whether it works. The ow
 ## Validation
 
 Run TypeScript and Next production build. Verify unsigned requests receive 401 and signed non-owner requests receive 403. Live integration and owner sign-in cannot be verified without runtime credentials. Do not describe the panels as connected until authenticated reads succeed.
+
+## Confirmed service mapping
+
+| Service | Panel | Existing label accepted |
+| --- | --- | --- |
+| Darkside6lueTv | RedTeam | Darkside 6lue tv |
+| Dragonfly 6lue tv | KYTV | — |
+| Toothless tv2 | BestPanel | Toothless tv |
+
+Service aliases are display/filter matches only; existing customer rows are not rewritten. RedTeam matching suggestions require the RedTeam service plus an exact case-sensitive username match. Multiple matches require manual review. No account links or expiration changes are saved by suggestions.

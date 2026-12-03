@@ -5,7 +5,7 @@ import {supabase} from '../../lib/supabase';
 
 type Customer={id:number;full_name:string;email:string;phone:string|null;plan:string|null;expiration_date:string;notes:string|null;service?:string|null;username?:string|null;password?:string|null};
 const empty={full_name:'',email:'',phone:'',plan:'',expiration_date:'',notes:'',service:'',username:'',password:''};
-const services=['Darkside 6lue tv','Toothless tv','Dragonfly 6lue tv'];
+const services=['Darkside6lueTv','Toothless tv2','Dragonfly 6lue tv'];
 type CustomerForm=typeof empty;
 function today(){const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;}
 function daysUntil(date:string){const [y,m,d]=date.split('-').map(Number);const now=new Date();return Math.round((Date.UTC(y,m-1,d)-Date.UTC(now.getFullYear(),now.getMonth(),now.getDate()))/86400000);}
