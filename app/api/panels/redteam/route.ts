@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
+import { isPanelOwner } from '../../../../lib/panel-owner';
 
 export const dynamic = 'force-dynamic';
 
@@ -12,8 +13,7 @@ export async function POST(req: NextRequest) {
   try {
     const { data: { user }, error } = await createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, { auth: { persistSession: false, autoRefreshToken: false } }).auth.getUser(token);
     if (error || !user) return json({ error: 'Sign in again.' }, 401);
-    const owner = process.env.PANEL_OWNER_USER_ID || process.env.BESTPANEL_OWNER_USER_ID;
-    if (!owner || user.id !== owner) return json({ error: 'Owner access required.' }, 403);
+    if (!isPanelOwner(user)) return json({ error: 'Owner access required.' }, 403);
     const key = process.env.REDTEAM_API_KEY;
     if (!key) return json({ error: 'Save REDTEAM_API_KEY for this deployment environment.' }, 503);
     const response = await fetch('https://redteam.nexus/reseller_api.php?action=list_users', {

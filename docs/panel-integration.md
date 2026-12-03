@@ -4,7 +4,7 @@ The `/panels` page is an owner-only starting point. It opens the three existing 
 
 ## Server configuration
 
-Set `PANEL_OWNER_USER_ID` to the owner's Supabase Auth UUID, in every deployment environment used. `BESTPANEL_OWNER_USER_ID` is accepted as a fallback. Access fails closed if neither is configured. Public signup is not authorization to access this page.
+Set `PANEL_OWNER_USER_ID` to the owner's Supabase Auth UUID, or `PANEL_OWNER_EMAIL` to their verified Supabase email address. The explicit UUID takes precedence. An email match requires email_confirmed_at from Supabase auth.getUser, never user-editable metadata. If neither explicit setting exists, BESTPANEL_OWNER_USER_ID is a legacy fallback. Access fails closed without a match. Public signup is not authorization to access this page.
 
 Server-only credentials: `REDTEAM_API_KEY`, `KYTV_API_KEY`, `BESTPANEL_API_TOKEN`. Never use a `NEXT_PUBLIC_` prefix for these credentials, send them to the browser, commit them, or paste them into chat. Replace the KYTV key shown in the setup screenshot before use. Existing BestPanel preview variable `BESTPANEL_API_TOKEN2` is not consumed; configure the canonical variable explicitly after checking its intended token and permissions.
 

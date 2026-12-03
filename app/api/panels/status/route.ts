@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
+import { isPanelOwner } from '../../../../lib/panel-owner';
 
 export const dynamic = 'force-dynamic';
 
@@ -11,8 +12,7 @@ export async function GET(req: NextRequest) {
   try {
     const { data: { user }, error } = await createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, { auth: { persistSession: false, autoRefreshToken: false } }).auth.getUser(token);
     if (error || !user) return NextResponse.json({ error: 'Sign in again.' }, { status: 401, headers });
-    const owner = process.env.PANEL_OWNER_USER_ID || process.env.BESTPANEL_OWNER_USER_ID;
-    if (!owner || user.id !== owner) return NextResponse.json({ error: 'Panel access requires the configured owner account.' }, { status: 403, headers });
+    if (!isPanelOwner(user)) return NextResponse.json({ error: 'Panel access requires the configured owner account.' }, { status: 403, headers });
     return NextResponse.json({ panels: [
       { id: 'redteam', keySaved: Boolean(process.env.REDTEAM_API_KEY), verified: false },
       { id: 'kytv', keySaved: Boolean(process.env.KYTV_API_KEY), verified: false },
