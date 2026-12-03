@@ -33,3 +33,9 @@ Run TypeScript and Next production build. Verify unsigned requests receive 401 a
 | Toothless tv2 | BestPanel | Toothless tv |
 
 Service aliases are display/filter matches only; existing customer rows are not rewritten. RedTeam matching suggestions require the RedTeam service plus an exact case-sensitive username match. Multiple matches require manual review. No account links or expiration changes are saved by suggestions.
+
+## Reviewed reminder date update
+
+Yonkers uses America/New_York via Intl.DateTimeFormat; EST/EDT changes are automatic, not a fixed offset. Based on the observed five-hour winter difference, timezone-free RedTeam API timestamps are treated as UTC for a proposed local date. The original text stays visible and the owner must review/edit and confirm the date before saving. Unknown date shapes produce no proposal.
+
+For a unique exact service/username match, the owner-only reminder-date endpoint updates only expiration_date using the owner session and existing RLS. It rechecks unique matching and uses the previous date, username and service as optimistic concurrency guards. Notes, email and panel accounts are unchanged. There is no automatic ongoing sync or durable remote-ID link yet. This action sends no mail immediately, but changes future reminder eligibility.
