@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { admin } from '../../../../lib/server';
+import { createClient } from '@supabase/supabase-js';
 
 export const dynamic = 'force-dynamic';
 
@@ -9,7 +9,7 @@ export async function GET(req: NextRequest) {
   const token = req.headers.get('authorization')?.match(/^Bearer (.+)$/)?.[1];
   if (!token) return NextResponse.json({ error: 'Sign in to view panel setup.' }, { status: 401, headers });
   try {
-    const { data: { user }, error } = await admin().auth.getUser(token);
+    const { data: { user }, error } = await createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, { auth: { persistSession: false, autoRefreshToken: false } }).auth.getUser(token);
     if (error || !user) return NextResponse.json({ error: 'Sign in again.' }, { status: 401, headers });
     const owner = process.env.PANEL_OWNER_USER_ID || process.env.BESTPANEL_OWNER_USER_ID;
     if (!owner || user.id !== owner) return NextResponse.json({ error: 'Panel access requires the configured owner account.' }, { status: 403, headers });

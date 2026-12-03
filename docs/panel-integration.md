@@ -8,11 +8,11 @@ Set `PANEL_OWNER_USER_ID` to the owner's Supabase Auth UUID, in every deployment
 
 Server-only credentials: `REDTEAM_API_KEY`, `KYTV_API_KEY`, `BESTPANEL_API_TOKEN`. Never use a `NEXT_PUBLIC_` prefix for these credentials, send them to the browser, commit them, or paste them into chat. Replace the KYTV key shown in the setup screenshot before use. Existing BestPanel preview variable `BESTPANEL_API_TOKEN2` is not consumed; configure the canonical variable explicitly after checking its intended token and permissions.
 
-The status endpoint reports whether a key is saved, not whether it works. No provider requests are made yet.
+The status endpoint reports whether a key is saved, not whether it works. The owner can explicitly run a read-only RedTeam customer-list test. It uses HTTPS and an X-API-Key header, refuses redirects, times out after 20 seconds, and returns no customer records or upstream error messages. A successful test is shown only for the current page session; customer import and mutations remain unimplemented.
 
 ## Required before live integration
 
-1. Obtain RedTeam's full API endpoint and sanitized `list_users`/`list_packages` response examples. Actions documented in the supplied screenshot include `list_users`, `create_user`, `extend_user`, `suspend_user`, and `unsuspend_user`. Do not infer parameter or date schemas beyond those documented.
+1. RedTeam's endpoint is confirmed as `https://redteam.nexus/reseller_api.php`. Obtain sanitized `list_users`/`list_packages` response examples. Actions documented in the supplied screenshot include `list_users`, `create_user`, `extend_user`, `suspend_user`, and `unsuspend_user`. Do not infer parameter or date schemas beyond those documented.
 2. Obtain KYTV reseller API documentation, including its endpoint, authentication, expiry timezone, pagination, and renewal/package semantics. An XUI version or key field alone does not establish these details.
 3. Obtain BestPanel API documentation or inspect its official WHMCS module to establish endpoints, scopes, response formats, pagination, and write semantics.
 4. Confirm which service maps to each panel. Match by stable remote IDs scoped to panel and owner; never join by username alone.
