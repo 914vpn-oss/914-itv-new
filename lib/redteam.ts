@@ -25,6 +25,7 @@ export function normalizeRedTeam(payload: unknown): RedTeamAccount[] {
   const data = payload.data;
   const rows = Array.isArray(data) ? data : record(data) && Array.isArray(data.users) ? data.users : null;
   if (!rows || rows.length > 10000) throw new Error('schema');
+  console.info('RedTeam account fields:', [...new Set(rows.filter(record).flatMap(row => Object.keys(row)))].sort().join(', '));
   const seen = new Set<string>();
   return rows.map(value => {
     if (!record(value)) throw new Error('schema');
