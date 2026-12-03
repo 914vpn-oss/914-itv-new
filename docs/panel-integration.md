@@ -39,3 +39,9 @@ Service aliases are display/filter matches only; existing customer rows are not 
 Yonkers uses America/New_York via Intl.DateTimeFormat; EST/EDT changes are automatic, not a fixed offset. Based on the observed five-hour winter difference, timezone-free RedTeam API timestamps are treated as UTC for a proposed local date. The original text stays visible and the owner must review/edit and confirm the date before saving. Unknown date shapes produce no proposal.
 
 For a unique exact service/username match, the owner-only reminder-date endpoint updates only expiration_date using the owner session and existing RLS. It rechecks unique matching and uses the previous date, username and service as optimistic concurrency guards. Notes, email and panel accounts are unchanged. There is no automatic ongoing sync or durable remote-ID link yet. This action sends no mail immediately, but changes future reminder eligibility.
+
+## BestPanel Toothless account list
+
+Recovered the original deployed BestPanel adapter from commit 41bb2c2f45d37c8f64e38d329d4aa32202f5d295. The owner-only /api/panels/bestpanel endpoint reads https://bestpanel.xyz/api/v1/reseller/lines with a Bearer token, 50 rows per page, 20-second total timeout, redirect refusal, consistent total/page metadata and a 100-page cap. Duplicate IDs or incomplete pagination fail closed. Only ID, username, expiration, unlimited and notes are returned. No passwords or connection URLs are exposed.
+
+BESTPANEL_API_TOKEN2 remains a fallback for the existing Preview token; BESTPANEL_API_TOKEN takes precedence. BestPanel dates must include an explicit timezone to get a New York proposal. Unlimited accounts are never offered a date update. Reviewed date updates require a unique exact Toothless username/service match, and use the same owner check and concurrency guard as RedTeam. No automatic sync or panel writes yet.

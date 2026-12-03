@@ -17,9 +17,11 @@ export async function POST(req: NextRequest) {
     if (!isPanelOwner(user)) return json({ error: 'Owner access required.' }, 403);
     const body = await req.json();
     if (!Number.isSafeInteger(body.customerId) || body.customerId < 1 || typeof body.username !== 'string' || !body.username || body.username.length > 200 || !validReminderDate(body.date) || !validReminderDate(body.previousDate)) return json({ error: 'Choose a valid customer and expiration date.' }, 400);
+    const panel = body.panel || 'redteam';
+    if (panel !== 'redteam' && panel !== 'bestpanel') return json({ error: 'Unsupported panel.' }, 400);
     const { data: rows, error: readError } = await client.from('customers').select('id,username,service,expiration_date').eq('username', body.username);
     if (readError) return json({ error: 'Unable to check the reminder customer.' }, 503);
-    const matches = (rows || []).filter(c => panelForService(c.service)?.id === 'redteam');
+    const matches = (rows || []).filter(c => panelForService(c.service)?.id === panel);
     if (matches.length !== 1 || matches[0].id !== body.customerId) return json({ error: 'The customer match changed or is ambiguous. Reload the dashboard.' }, 409);
     const customer = matches[0];
     if (customer.expiration_date !== body.previousDate) return json({ error: 'The saved date changed. Reload before updating.' }, 409);

@@ -16,7 +16,7 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ panels: [
       { id: 'redteam', keySaved: Boolean(process.env.REDTEAM_API_KEY), verified: false },
       { id: 'kytv', keySaved: Boolean(process.env.KYTV_API_KEY), verified: false },
-      { id: 'bestpanel', keySaved: Boolean(process.env.BESTPANEL_API_TOKEN), verified: false },
+      { id: 'bestpanel', keySaved: Boolean(process.env.BESTPANEL_API_TOKEN || process.env.BESTPANEL_API_TOKEN2), verified: false },
     ] }, { headers });
   } catch {
     return NextResponse.json({ error: 'Unable to check panel configuration.' }, { status: 503, headers });
