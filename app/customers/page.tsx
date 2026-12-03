@@ -5,7 +5,7 @@ import {supabase} from '../../lib/supabase';
 
 type Customer={id:number;full_name:string;email:string;phone:string|null;plan:string|null;expiration_date:string;notes:string|null;service?:string|null;username?:string|null;password?:string|null};
 const empty={full_name:'',email:'',phone:'',plan:'',expiration_date:'',notes:'',service:'',username:'',password:''};
-const services=['Darkside 6lue tv','Toothless tv','Dragonfly 6lue tv'];
+const services=['Darkside6lueTv','Toothless tv2','Dragonfly 6lue tv'];
 type CustomerForm=typeof empty;
 function today(){const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;}
 function daysUntil(date:string){const [y,m,d]=date.split('-').map(Number);const now=new Date();return Math.round((Date.UTC(y,m-1,d)-Date.UTC(now.getFullYear(),now.getMonth(),now.getDate()))/86400000);}
@@ -62,7 +62,7 @@ export default function Customers(){
  if(!ready)return <main className="wrap">Loading customer dashboard… {msg}</main>;
  const serviceOptions=form.service&&!services.includes(form.service)?[form.service,...services]:services;
  return <main className="wrap">
-  <nav className="nav"><div className="brand">914 IPTV Customers</div><div className="row"><Link className="btn btn2" href="/">Home</Link><button className="btn" onClick={async()=>{await supabase()?.auth.signOut();location.href='/login';}}>Sign Out</button></div></nav>
+  <nav className="nav"><div className="brand">914 IPTV Customers</div><div className="row"><Link className="btn btn2" href="/panels">Panel control</Link><Link className="btn btn2" href="/">Home</Link><button className="btn" onClick={async()=>{await supabase()?.auth.signOut();location.href='/login';}}>Sign Out</button></div></nav>
   <p role="status">{msg}</p>
   <section className="grid">
    <div className="card"><div className="muted">Total customers</div><div className="big">{items.length}</div></div>

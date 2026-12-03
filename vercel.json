@@ -1,1 +1,1 @@
-{"crons":[{"path":"/api/reminders","schedule":"0 13 * * *"}]}
+{"crons":[{"path":"/api/panels/bestpanel-sync","schedule":"0 11 * * *"},{"path":"/api/reminders","schedule":"0 13 * * *"}]}

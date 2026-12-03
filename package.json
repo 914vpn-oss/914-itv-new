@@ -1,1 +1,23 @@
-{"name":"914-iptv","version":"1.0.0","private":true,"scripts":{"dev":"next dev","build":"next build","start":"next start"},"dependencies":{"@supabase/supabase-js":"^2.49.0","next":"^15.3.0","react":"^19.0.0","react-dom":"^19.0.0","resend":"^4.5.0"},"devDependencies":{"typescript":"^5.8.0","@types/node":"^22.0.0","@types/react":"^19.0.0"}}
+{
+  "name": "914-iptv",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "test:sync": "tsc lib/bestpanel-sync.ts --outDir .sync-test --module commonjs --target es2022 --esModuleInterop --skipLibCheck && node --test tests/bestpanel-sync.cjs"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.49.0",
+    "next": "^15.3.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "resend": "^4.5.0"
+  },
+  "devDependencies": {
+    "typescript": "^5.8.0",
+    "@types/node": "^22.0.0",
+    "@types/react": "^19.0.0"
+  }
+}
