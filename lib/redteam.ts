@@ -44,8 +44,11 @@ export function normalizeRedTeam(payload: unknown): RedTeamAccount[] {
 export async function listRedTeam(): Promise<RedTeamAccount[]> {
   const key = process.env.REDTEAM_API_KEY;
   if (!key) throw new Error('RedTeam configuration missing');
-  const response = await fetch('https://redteam.nexus/reseller_api.php?action=list_users', {
-    headers: { 'X-API-Key': key, Accept: 'application/json' },
+  // Provider accepts api_key in GET or POST parameters. Keep credentials out of URLs.
+  const response = await fetch('https://redteam.nexus/reseller_api.php', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded', Accept: 'application/json' },
+    body: new URLSearchParams({ action: 'list_users', api_key: key }),
     cache: 'no-store', redirect: 'error', signal: AbortSignal.timeout(20000),
   });
   if (!response.ok) throw new Error('RedTeam request failed');
