@@ -1,0 +1,49 @@
+'use client';
+import Link from 'next/link';
+import { useEffect, useState } from 'react';
+import { supabase } from '../../lib/supabase';
+
+const panels = [
+  { id: 'redteam', name: 'RedTeam', url: 'https://redteam.nexus/users.php', detail: 'Customer management API documented. Endpoint and connection testing pending.' },
+  { id: 'kytv', name: 'KYTV', url: 'https://kytv.xyz/HckqYJZU/login?referrer=lines%3Forder%3D0%26dir%3Ddesc', detail: 'API key option confirmed. Provider API documentation still needed.' },
+  { id: 'bestpanel', name: 'BestPanel', url: 'https://bestpanel.xyz/login', detail: 'Customer management permissions confirmed. API documentation and connection testing pending.' },
+];
+type Customer = { id: number; full_name: string; email: string; service: string | null; username: string | null; expiration_date: string; notes: string | null };
+type Status = { id: string; keySaved: boolean; verified: boolean };
+export default function Panels() {
+  const [customers, setCustomers] = useState<Customer[]>([]);
+  const [statuses, setStatuses] = useState<Status[]>([]);
+  const [ready, setReady] = useState(false);
+  const [error, setError] = useState('');
+  const [query, setQuery] = useState('');
+  const [service, setService] = useState('');
+  const [loading, setLoading] = useState(false);
+  async function refresh() {
+    const client = supabase();
+    if (!client) { setError('Supabase configuration is missing.'); return; }
+    setLoading(true); setError('');
+    try {
+      const { data: { session }, error: sessionError } = await client.auth.getSession();
+      if (sessionError || !session) { window.location.href = '/login'; return; }
+      const response = await fetch('/api/panels/status', { headers: { Authorization: `Bearer ${session.access_token}` }, cache: 'no-store' });
+      const status = await response.json();
+      if (!response.ok) { setReady(false); throw new Error(status.error || 'Unable to check panel access.'); }
+      setStatuses(status.panels);
+      const { data, error: customerError } = await client.from('customers').select('id,full_name,email,service,username,expiration_date,notes').order('expiration_date');
+      if (customerError) throw new Error(customerError.message);
+      setCustomers(data || []); setReady(true);
+    } catch (e) { setError(e instanceof Error ? e.message : 'Unable to load dashboard.'); }
+    finally { setLoading(false); }
+  }
+  useEffect(() => { void refresh(); }, []);
+  const matches = customers.filter(c => (!service || c.service === service) && [c.full_name, c.email, c.username, c.notes].some(v => v?.toLowerCase().includes(query.toLowerCase())));
+  return <main className="wrap">
+    <nav className="nav"><Link className="brand" href="/">914 IPTV</Link><div className="row"><Link className="btn btn2" href="/customers">Customers & reminders</Link><button className="btn btn2" disabled={loading} onClick={() => void refresh()}>{loading ? 'Checking…' : 'Refresh dashboard'}</button></div></nav>
+    <section className="hero"><p className="muted">Owner control center</p><h1>Three panels. One place.</h1><p>Open your panels and search your saved customer records from your phone.</p><p className="muted">Live panel syncing and account actions are awaiting API setup. Refresh reloads saved reminder records only.</p></section>
+    {error && <p className="error" role="alert">{error}</p>}
+    {!ready ? <p role="status">{loading ? 'Checking owner access…' : 'Sign in with the configured owner account to continue.'}</p> : <>
+    <section className="grid" aria-label="Panels">{panels.map(panel => { const status = statuses.find(s => s.id === panel.id); return <article className="card" key={panel.id}><h2>{panel.name}</h2><p className="panel-badge">Connection not tested</p><p>{status?.keySaved ? 'Server key saved' : 'Server key needed'}</p><p className="muted">{panel.detail}</p><a className="btn" href={panel.url} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer">Open {panel.name}</a></article>; })}</section>
+    <section className="card"><h2>Saved reminder customers</h2><p className="muted">These records come from your reminder database. Panel accounts have not been imported. Service names do not identify a panel until you link them.</p><div className="grid"><label>Search customers<input value={query} onChange={e => setQuery(e.target.value)} placeholder="Name, email, username, or notes" /></label><label>Service<select value={service} onChange={e => setService(e.target.value)}><option value="">All services</option>{Array.from(new Set(customers.map(c => c.service).filter((v): v is string => Boolean(v)))).sort().map(s => <option key={s}>{s}</option>)}</select></label></div><p role="status">{matches.length} customer{matches.length === 1 ? '' : 's'}</p><div className="grid">{matches.map(c => <article className="panel-customer" key={c.id}><h3>{c.full_name}</h3><p>{c.service || 'Service not assigned'}</p><p className="muted">Username: {c.username || 'Not saved'}</p><p>Expires: {c.expiration_date}</p><p>{c.email}</p>{c.notes && <p className="panel-notes">{c.notes}</p>}</article>)}</div>{!matches.length && <p>No matching customers.</p>}<Link className="btn btn2" href="/customers">Manage customers and send emails</Link></section>
+    </>}
+  </main>;
+}

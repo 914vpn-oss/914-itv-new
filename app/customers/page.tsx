@@ -62,7 +62,7 @@ export default function Customers(){
  if(!ready)return <main className="wrap">Loading customer dashboard… {msg}</main>;
  const serviceOptions=form.service&&!services.includes(form.service)?[form.service,...services]:services;
  return <main className="wrap">
-  <nav className="nav"><div className="brand">914 IPTV Customers</div><div className="row"><Link className="btn btn2" href="/">Home</Link><button className="btn" onClick={async()=>{await supabase()?.auth.signOut();location.href='/login';}}>Sign Out</button></div></nav>
+  <nav className="nav"><div className="brand">914 IPTV Customers</div><div className="row"><Link className="btn btn2" href="/panels">Panel control</Link><Link className="btn btn2" href="/">Home</Link><button className="btn" onClick={async()=>{await supabase()?.auth.signOut();location.href='/login';}}>Sign Out</button></div></nav>
   <p role="status">{msg}</p>
   <section className="grid">
    <div className="card"><div className="muted">Total customers</div><div className="big">{items.length}</div></div>

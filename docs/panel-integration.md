@@ -1,0 +1,25 @@
+# Three-panel control integration
+
+The `/panels` page is an owner-only starting point. It opens the three existing panels and searches saved reminder customers; it does not yet sync remote accounts or perform remote mutations.
+
+## Server configuration
+
+Set `PANEL_OWNER_USER_ID` to the owner's Supabase Auth UUID, in every deployment environment used. `BESTPANEL_OWNER_USER_ID` is accepted as a fallback. Access fails closed if neither is configured. Public signup is not authorization to access this page.
+
+Server-only credentials: `REDTEAM_API_KEY`, `KYTV_API_KEY`, `BESTPANEL_API_TOKEN`. Never use a `NEXT_PUBLIC_` prefix for these credentials, send them to the browser, commit them, or paste them into chat. Replace the KYTV key shown in the setup screenshot before use. Existing BestPanel preview variable `BESTPANEL_API_TOKEN2` is not consumed; configure the canonical variable explicitly after checking its intended token and permissions.
+
+The status endpoint reports whether a key is saved, not whether it works. No provider requests are made yet.
+
+## Required before live integration
+
+1. Obtain RedTeam's full API endpoint and sanitized `list_users`/`list_packages` response examples. Actions documented in the supplied screenshot include `list_users`, `create_user`, `extend_user`, `suspend_user`, and `unsuspend_user`. Do not infer parameter or date schemas beyond those documented.
+2. Obtain KYTV reseller API documentation, including its endpoint, authentication, expiry timezone, pagination, and renewal/package semantics. An XUI version or key field alone does not establish these details.
+3. Obtain BestPanel API documentation or inspect its official WHMCS module to establish endpoints, scopes, response formats, pagination, and write semantics.
+4. Confirm which service maps to each panel. Match by stable remote IDs scoped to panel and owner; never join by username alone.
+5. Add owner-scoped database tables for remote accounts and links to existing reminder customers. Preserve notes/email and require explicit customer matching. Do not send reminders until an email address and verified expiry are linked.
+6. Implement server-only provider adapters with timeouts, pagination, bounded retries on reads, secret redaction, validation and verified date conversion. Do not log request URLs containing API keys or return remote passwords.
+7. Verify reads first. Add separately authorized write actions, server-side audit records, confirmation of renewal price/package, and protection against duplicate renewals. Do not automatically retry a write whose outcome is unknown.
+
+## Validation
+
+Run TypeScript and Next production build. Verify unsigned requests receive 401 and signed non-owner requests receive 403. Live integration and owner sign-in cannot be verified without runtime credentials. Do not describe the panels as connected until authenticated reads succeed.
