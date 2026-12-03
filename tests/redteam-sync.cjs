@@ -23,3 +23,14 @@ test('RedTeam rejects malformed provider responses and strips credentials',()=>{
   const rows=normalizeRedTeam({result:true,data:[{id:1,username:'x',expiration_date:'2027-01-01 12:00:00',password:'secret',connection_url:'secret-url'}]});
   assert.equal('password' in rows[0],false);assert.equal('connection_url' in rows[0],false);
 });
+
+test('RedTeam projects notes without altering names or exposing other fields',()=>{
+  const rows=normalizeRedTeam({result:true,data:[
+    {id:1,username:'a',reseller_notes:'Lisa Daley',password:'hidden'},
+    {id:2,username:'b',notes:'Dennis Mullin'},
+    {id:3,username:'c',reseller_notes:'',notes:'Sabrina'},
+    {id:4,username:'d',notes:{password:'hidden'}},
+  ]});
+  assert.deepEqual(rows.map(row=>row.notes),['Lisa Daley','Dennis Mullin','Sabrina',null]);
+  assert.equal('password' in rows[0],false);
+});

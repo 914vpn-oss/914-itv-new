@@ -58,3 +58,5 @@ Provider API documentation verified 2026-12-03 at https://bestpanel.xyz/api-docs
 
 ## RedTeam automatic expiration sync
 Production cron GET /api/panels/redteam-sync runs daily at 12:00 UTC (7 AM EST / 8 AM EDT) before the reminder job. Uses existing REDTEAM_API_KEY, CRON_SECRET and Supabase configuration. Owner-authorized Sync RedTeam now uses RLS. Matches exact unique Darkside service/username only; duplicates, missing/invalid dates and unmatched accounts skip. Preserves all fields except expiration_date; no provider account mutations or emails. Date semantics use the UTC interpretation verified against owner panel screenshots, converted to America/New_York with DST. Logs counts without credentials; supports authenticated ?dryRun=true.
+
+RedTeam account notes are projected from reseller_notes or notes (nonempty strings only, capped at 10,000 characters), displayed as plain text and searchable in the live list. Notes do not override customer names or link accounts automatically; expiration sync continues using exact unique service/username matches.

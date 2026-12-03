@@ -3,6 +3,7 @@ export type RedTeamAccount = {
   username: string;
   expiration: string | null;
   status: string | null;
+  notes: string | null;
 };
 
 type Row = Record<string, unknown>;
@@ -35,6 +36,7 @@ export function normalizeRedTeam(payload: unknown): RedTeamAccount[] {
       id, username,
       expiration: text(field(value, ['expiration_date', 'exp_date', 'expiration', 'expires_at', 'expiry'])),
       status: text(field(value, ['status', 'enabled'])),
+      notes: ['reseller_notes', 'notes'].map(name => value[name]).filter((note): note is string => typeof note === 'string').find(note => note.trim())?.slice(0, 10000) ?? null,
     };
   });
 }
