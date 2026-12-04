@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
 import { isPanelOwner } from '../../../../lib/panel-owner';
-import { normalizeRedTeam } from '../../../../lib/redteam';
+import { normalizeRedTeam, withRedTeamCsvNotes } from '../../../../lib/redteam';
 
 export const dynamic = 'force-dynamic';
 
@@ -27,7 +27,7 @@ export async function POST(req: NextRequest) {
       return json({ error: 'RedTeam returned an unsuccessful or unexpected response.' }, 502);
     }
     let accounts;
-    try { accounts = normalizeRedTeam(payload); } catch {
+    try { accounts = withRedTeamCsvNotes(normalizeRedTeam(payload), process.env.REDTEAM_CSV_NOTES); } catch {
       return json({ error: 'RedTeam connected, but the customer response format needs verification. No records were imported.' }, 502);
     }
     return json({ accounts, ok: true, testedAt: new Date().toISOString(), message: 'RedTeam accounts loaded. Matched expiration dates sync daily; use Sync RedTeam now for an immediate update.' });
