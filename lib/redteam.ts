@@ -4,6 +4,7 @@ export type RedTeamAccount = {
   expiration: string | null;
   status: string | null;
   notes: string | null;
+  notesSource?: 'csv';
 };
 
 type Row = Record<string, unknown>;
@@ -41,6 +42,21 @@ export function normalizeRedTeam(payload: unknown): RedTeamAccount[] {
   });
 }
 
+
+/** Saved CSV notes only fill missing live notes; dates always come from the API. */
+export function withRedTeamCsvNotes(accounts: RedTeamAccount[], raw: string | undefined): RedTeamAccount[] {
+  if (!raw) return accounts;
+  let saved: unknown;
+  try { saved = JSON.parse(raw); } catch { return accounts; }
+  if (!record(saved)) return accounts;
+  return accounts.map(account => {
+    if (account.notes?.trim() || !Object.hasOwn(saved, account.id)) return account;
+    const entry = saved[account.id];
+    if (!record(entry) || entry.username !== account.username || typeof entry.notes !== 'string' || !entry.notes.trim()) return account;
+    return { ...account, notes: entry.notes.slice(0, 10000), notesSource: 'csv' };
+  });
+}
+
 export async function listRedTeam(): Promise<RedTeamAccount[]> {
   const key = process.env.REDTEAM_API_KEY;
   if (!key) throw new Error('RedTeam configuration missing');
@@ -52,5 +68,5 @@ export async function listRedTeam(): Promise<RedTeamAccount[]> {
     cache: 'no-store', redirect: 'error', signal: AbortSignal.timeout(20000),
   });
   if (!response.ok) throw new Error('RedTeam request failed');
-  return normalizeRedTeam(await response.json());
+  return withRedTeamCsvNotes(normalizeRedTeam(await response.json()), process.env.REDTEAM_CSV_NOTES);
 }
