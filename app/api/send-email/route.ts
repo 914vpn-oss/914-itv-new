@@ -40,7 +40,7 @@ export async function POST(req: NextRequest) {
 
     const { data: customer, error: dbError } = await s
       .from('customers')
-      .select('email, expiration_date')
+      .select('email, username, expiration_date')
       .eq('id', customerId)
       .single();
 
@@ -84,7 +84,8 @@ export async function POST(req: NextRequest) {
 
     const emailMessage =
       `${message.trim()}\n\n` +
-      `Your 914 IPTV subscription expiration date is ${expirationDate}.\n\n` +
+      (customer.username && !message.includes(customer.username) ? `Username: ${customer.username}\n\n` : '') +
+      (!message.includes(expirationDate) ? `Your 914 IPTV subscription expiration date is ${expirationDate}.\n\n` : '') +
       `Thank you,\n914 IPTV`;
 
     await deliver(
