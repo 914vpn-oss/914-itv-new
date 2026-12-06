@@ -7,6 +7,12 @@ type Customer={id:number;full_name:string;email:string;phone:string|null;plan:st
 const empty={full_name:'',email:'',phone:'',plan:'',expiration_date:'',notes:'',service:'',username:'',password:''};
 const services=['Darkside6lueTv','Toothless tv2','Dragonfly 6lue tv'];
 type CustomerForm=typeof empty;
+function emailDraft(customer:Customer){
+ const raw=customer.expiration_date;
+ const date=new Date(raw+'T00:00:00Z');
+ const expiration=Number.isNaN(date.getTime())?raw:date.toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric',timeZone:'UTC'});
+ return `Hello ${customer.full_name},\n\nHere are your 914 IPTV subscription details:\nUsername: ${customer.username||'Not saved'}\nExpiration date: ${expiration}\n\nPlease contact us if you would like to renew.`;
+}
 function today(){const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;}
 function daysUntil(date:string){const [y,m,d]=date.split('-').map(Number);const now=new Date();return Math.round((Date.UTC(y,m-1,d)-Date.UTC(now.getFullYear(),now.getMonth(),now.getDate()))/86400000);}
 export default function Customers(){
@@ -84,7 +90,7 @@ export default function Customers(){
    </fieldset>
   </form>
   <div className="card" style={{overflowX:'auto'}}><h2>Customers</h2><p className="muted">Click a name to view and edit service details and notes.</p>
-   <table><thead><tr><th>Name</th><th>Email</th><th>Service</th><th>Plan</th><th>Expires</th><th>Actions</th></tr></thead><tbody>{items.map(x=><tr key={x.id}><td><button type="button" className="btn btn2" disabled={busy} onClick={()=>open(x)}>{x.full_name}</button></td><td>{x.email}</td><td>{x.service||'—'}</td><td>{x.plan}</td><td>{x.expiration_date}</td><td><button className="btn btn2" disabled={sending||busy} onClick={()=>{setSelected(x.id);setMessage('');}}>Email</button> <button className="btn btn2" disabled={busy||sending} onClick={()=>remove(x.id)}>Delete</button></td></tr>)}{!items.length&&<tr><td colSpan={6}>No customers loaded.</td></tr>}</tbody></table>
+   <table><thead><tr><th>Name</th><th>Email</th><th>Service</th><th>Plan</th><th>Expires</th><th>Actions</th></tr></thead><tbody>{items.map(x=><tr key={x.id}><td><button type="button" className="btn btn2" disabled={busy} onClick={()=>open(x)}>{x.full_name}</button></td><td>{x.email}</td><td>{x.service||'—'}</td><td>{x.plan}</td><td>{x.expiration_date}</td><td><button className="btn btn2" disabled={sending||busy} onClick={()=>{setSelected(x.id);setMessage(emailDraft(x));}}>Email</button> <button className="btn btn2" disabled={busy||sending} onClick={()=>remove(x.id)}>Delete</button></td></tr>)}{!items.length&&<tr><td colSpan={6}>No customers loaded.</td></tr>}</tbody></table>
   </div>
   {selected!==null&&<div className="card"><h2>Send manual email</h2><p>To: {items.find(x=>x.id===selected)?.email}</p><textarea aria-label="Email message" rows={5} disabled={sending} value={message} onChange={e=>setMessage(e.target.value)} placeholder="Write your message"/><div className="row"><button className="btn" disabled={sending||!message.trim()} onClick={send}>{sending?'Sending…':'Send email'}</button><button className="btn btn2" disabled={sending} onClick={()=>{setSelected(null);setMessage('');}}>Close</button></div></div>}
  </main>;
