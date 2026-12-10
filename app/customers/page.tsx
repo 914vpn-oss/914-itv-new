@@ -2,10 +2,11 @@
 import {useEffect,useState,type FormEvent} from 'react';
 import Link from 'next/link';
 import {supabase} from '../../lib/supabase';
+import {panels} from '../../lib/panels';
 
 type Customer={id:number;full_name:string;email:string;phone:string|null;plan:string|null;expiration_date:string;notes:string|null;service?:string|null;username?:string|null;password?:string|null};
 const empty={full_name:'',email:'',phone:'',plan:'',expiration_date:'',notes:'',service:'',username:'',password:''};
-const services=['Darkside6lueTv','Toothless tv2','Dragonfly 6lue tv'];
+const services: string[]=panels.map(panel=>panel.service);
 type CustomerForm=typeof empty;
 function emailDraft(customer:Customer){
  const raw=customer.expiration_date;
